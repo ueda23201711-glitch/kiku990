@@ -1468,7 +1468,7 @@ function vbkRestoreUi() {
     });
 }
 // クラウドの単語データを読む。クラウドが空で、端末に単語があれば自動で保存する
-const APP_BUILD = '11-29m';   // 画面に出す版（どの版が動いているか確かめるため）
+const APP_BUILD = '11-29n';   // 画面に出す版（どの版が動いているか確かめるため）
 let cloudPullSeq = 0;
 function cloudPull(manual) {
     const key = cloudKey();
@@ -2066,7 +2066,36 @@ async function aiAllRun(mode) {
         + (mode === 'make' ? '（新しく作った ' + made + '・もうあった ' + had + '）' : '') + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '') + (nf ? '\nできなかった ' + nf + ' 個（' + fail + '）' : '')
         + (w ? '\n' + w : '') + '\n画面を開いたままにしてください。');
     show();
-    for (let i = 0; i < todo.length && my === aiAllGen; i++) {
+    // ② この端末に入れる：ドライブにある声は、まとめて（30 個ずつ・2 本同時に）取ってくる（1 個ずつより何倍も速い）。
+    // ドライブにない声と、古い Apps Script（まとめて取れない）のときは、下の 1 個ずつで
+    let i0 = 0, batchGot = 0;
+    if (mode === 'get') {
+        const groups = []; let g = [], len = 0;
+        todo.forEach(x => { const l = encodeURIComponent(JSON.stringify([x.v, x.t])).length + 3; if (g.length >= 30 || (g.length && len + l > 1500)) { groups.push(g); g = []; len = 0; } g.push(x); len += l; });
+        if (g.length) groups.push(g);
+        const rest = []; let gi = 0, batchOk = true;
+        const b64ab = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); return u.buffer; };
+        const one = (grp) => new Promise(ok => gasJsonp({ ttsb: JSON.stringify(grp.map(x => [x.v, x.t])) }, (d) => ok(d)));
+        const worker = async () => {
+            while (gi < groups.length && batchOk && my === aiAllGen) {
+                const grp = groups[gi++];
+                let d = await one(grp);
+                if (!d) d = await one(grp);   // 届かなかった：1 回だけやり直す
+                if (d && !d.list && !/^(429|5\d\d)|timeout|net/.test(String(d.error || ''))) { batchOk = false; rest.push(...grp); break; }   // まとめて取れない古い Apps Script
+                if (!d || !d.list) { rest.push(...grp); continue; }
+                grp.forEach((x, j) => { const e = d.list[j]; if (e && e.a) { try { vpkCachePut(x.t, x.v, b64ab(e.a)); done++; had++; } catch (er) { rest.push(x); } } else rest.push(x); });
+                show();
+            }
+        };
+        await Promise.all([worker(), worker()]);
+        if (my !== aiAllGen) { if (btn.dataset.run === '1') { delete btn.dataset.run; } return; }
+        if (!batchOk) { groups.slice(gi).forEach(grp => rest.push(...grp)); }
+        todo.splice(0, todo.length, ...todo.filter(x => rest.indexOf(x) >= 0));   // 残り（1 個ずつで）
+        i0 = 0; done = 0; const got = had; had = 0; batchGot = got;
+        if (!todo.length) { delete btn.dataset.run; btn.textContent = '📥 ② AI の声をこの端末に入れる'; msg('✅ この端末に入れました（' + got + ' 個）。これからは、すぐに AI の声で読みます。' + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '')); return; }
+        if (got) msg('📥 ドライブにあった ' + got + ' 個を入れました。残り ' + todo.length + ' 個は、1 個ずつ作って入れます…' + (batchOk ? '' : '\n（Apps Script を新しい版に貼り替えると、もっと速くなります）'));
+    }
+    for (let i = i0; i < todo.length && my === aiAllGen; i++) {
         const x = todo[i]; let ok = false, r = null;
         for (let t = 0; t < 4 && my === aiAllGen; t++) {
             if (t) { const w = [0, 5, 15, 40][t]; show('混んでいるか、届きませんでした（' + fail + '）。' + w + ' 秒待って、やり直します…'); await sleep(w * 1000); if (my !== aiAllGen) break; }
@@ -2088,7 +2117,7 @@ async function aiAllRun(mode) {
     if (nf && nf === done) { msg('声を用意できませんでした（' + fail + '）。' + (/noazkey|azkey/.test(fail) ? 'Apps Script に Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。'
         : /^(net|timeout)$/.test(fail) ? '\nApps Script に届きませんでした。英文リーダーの「⚙ 翻訳の設定」の「テストして保存」が成功するか確かめてください。成功するのにここだけ失敗するときは、ブラウザの「追跡防止」が「厳重」になっていないか（Edge の設定 →「プライバシー、検索、サービス」）、会社のネットワークで止められていないかを確かめてください。'
         : /APP_TOKEN/.test(fail) ? 'Apps Script の合言葉が合いません。英文リーダーの「⚙ 翻訳の設定」で「テストして保存」をもう一度押してください。' : '')); return; }
-    msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個は、もう一度押すと続きを試します（' + fail + '）。' : ''));
+    msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf + batchGot) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個は、もう一度押すと続きを試します（' + fail + '）。' : ''));
 }
 function vpkGet(text, voice) {
     return vpkCacheGet(text, voice).then(b => b ? { b: b, local: 1 } : new Promise(ok => vpkTts(text, voice, (buf, e) => { if (buf) vpkCachePut(text, voice, buf); ok({ b: buf, e: e }); })));

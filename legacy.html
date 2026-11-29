@@ -957,6 +957,8 @@ if (window.navigator.standalone === true && !/[?&]v=/.test(location.search)) { l
       x.onload = function(){ var t = x.responseText; ok({ ok: x.status >= 200 && x.status < 300, status: x.status, text: function(){ return Promise.resolve(t); }, json: function(){ return new Promise(function(a, b){ try { a(JSON.parse(t)); } catch (e) { b(e); } }); } }); };
       x.onerror = function(){ ng(new Error('network')); }; x.send(); } catch (e) { ng(e); } }); };
 })();
+function _callSpread(a, e, l) { return a.apply(e, l); }
+function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(typeof e + " is not iterable"); }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -2003,7 +2005,7 @@ function vbkRestoreUi() {
   });
 }
 // クラウドの単語データを読む。クラウドが空で、端末に単語があれば自動で保存する
-var APP_BUILD = '11-29k'; // 画面に出す版（どの版が動いているか確かめるため）
+var APP_BUILD = '11-29m'; // 画面に出す版（どの版が動いているか確かめるため）
 var cloudPullSeq = 0;
 function cloudPull(manual) {
   var key = cloudKey();
@@ -3065,25 +3067,25 @@ function aiAllRun(_x) {
   return _aiAllRun.apply(this, arguments);
 }
 function _aiAllRun() {
-  _aiAllRun = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(mode) {
-    var el, bm, bg, msg, items, have, todo, skip, ch, my, btn, done, made, had, fail, nf, run, sleep, show, i, x, ok, r, t, w;
-    return _regenerator().w(function (_context) {
-      while (1) switch (_context.n) {
+  _aiAllRun = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(mode) {
+    var el, bm, bg, msg, items, have, todo, skip, ch, my, btn, done, made, had, fail, nf, run, sleep, show, i0, batchGot, groups, g, len, rest, gi, batchOk, b64ab, one, worker, got, i, x, ok, r, t, w;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.n) {
         case 0:
           if (!(mode === 'get' && !window.caches)) {
-            _context.n = 1;
+            _context3.n = 1;
             break;
           }
           el = document.getElementById('aiall-msg');
           if (el) el.textContent = 'この端末（古い iPad）には声を入れておけません。電波のあるところで使うと、AI の声をその都度ドライブから取ってきて読みます（間に合わないときは端末の声）。';
-          return _context.a(2);
+          return _context3.a(2);
         case 1:
           bm = document.getElementById('aiall-make'), bg = document.getElementById('aiall-get'), msg = function msg(t) {
             var el = document.getElementById('aiall-msg');
             if (el) el.textContent = t;
           };
           if (!(bm.dataset.run || bg.dataset.run)) {
-            _context.n = 2;
+            _context3.n = 2;
             break;
           }
           // 動いている途中：止める
@@ -3093,55 +3095,55 @@ function _aiAllRun() {
           bm.textContent = '☁ ① 全部の単語の AI の声をドライブに作る';
           bg.textContent = '📥 ② AI の声をこの端末に入れる';
           msg('途中でやめました。もう一度押すと、続きから進みます（できた分はそのまま使えます）。');
-          return _context.a(2);
+          return _context3.a(2);
         case 2:
-          _context.n = 3;
+          _context3.n = 3;
           return gasEnsure();
         case 3:
           if (gasUrlK()) {
-            _context.n = 4;
+            _context3.n = 4;
             break;
           }
           msg('AI の声を作るには、手書きメモの英文リーダーの「⚙ 翻訳の設定」で Apps Script を設定してください（Azure の声を使います）。');
-          return _context.a(2);
+          return _context3.a(2);
         case 4:
           if (!(navigator.onLine === false)) {
-            _context.n = 5;
+            _context3.n = 5;
             break;
           }
           msg('ネットにつながっていません。');
-          return _context.a(2);
+          return _context3.a(2);
         case 5:
           items = aiAllItems();
           if (items.length) {
-            _context.n = 6;
+            _context3.n = 6;
             break;
           }
           msg('単語がありません。');
-          return _context.a(2);
+          return _context3.a(2);
         case 6:
           // この端末に入っている声は飛ばす（② は端末にない分だけ。① も、端末にある声はドライブにもあるので飛ばす）
           msg('この端末にある声を調べています…');
-          _context.n = 7;
+          _context3.n = 7;
           return Promise.all(items.map(function (x) {
             return vpkCacheGet(x.t, x.v).then(function (b) {
               return !!b;
             });
           }));
         case 7:
-          have = _context.v;
+          have = _context3.v;
           todo = items.filter(function (x, i) {
             return !have[i];
           }), skip = items.length - todo.length;
           if (todo.length) {
-            _context.n = 8;
+            _context3.n = 8;
             break;
           }
           msg('✅ 全部の声（' + items.length + ' 個）が、もうこの端末に入っています。');
-          return _context.a(2);
+          return _context3.a(2);
         case 8:
           if (!(mode === 'make')) {
-            _context.n = 9;
+            _context3.n = 9;
             break;
           }
           ch = 0;
@@ -3149,10 +3151,10 @@ function _aiAllRun() {
             ch += x.t.length;
           });
           if (confirm('単語と訳の声 ' + todo.length + ' 個を、ドライブに用意します（もうドライブにある声は作り直しません）。\n新しく作る声は、多くても約 ' + ch.toLocaleString() + ' 文字分です（Azure の無料枠は 1 か月 50 万文字）。\n\n途中で止めても、できた分は使えます。始めますか？')) {
-            _context.n = 9;
+            _context3.n = 9;
             break;
           }
-          return _context.a(2);
+          return _context3.a(2);
         case 9:
           my = ++aiAllGen, btn = mode === 'make' ? bm : bg;
           btn.dataset.run = '1';
@@ -3169,71 +3171,235 @@ function _aiAllRun() {
             return msg((mode === 'make' ? '☁ ドライブに用意しています… ' : '📥 この端末に入れています… ') + done + ' / ' + todo.length + (mode === 'make' ? '（新しく作った ' + made + '・もうあった ' + had + '）' : '') + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '') + (nf ? '\nできなかった ' + nf + ' 個（' + fail + '）' : '') + (w ? '\n' + w : '') + '\n画面を開いたままにしてください。');
           };
           show();
-          i = 0;
+          // ② この端末に入れる：ドライブにある声は、まとめて（30 個ずつ・2 本同時に）取ってくる（1 個ずつより何倍も速い）。
+          // ドライブにない声と、古い Apps Script（まとめて取れない）のときは、下の 1 個ずつで
+          i0 = 0, batchGot = 0;
+          if (!(mode === 'get')) {
+            _context3.n = 13;
+            break;
+          }
+          groups = [];
+          g = [], len = 0;
+          todo.forEach(function (x) {
+            var l = encodeURIComponent(JSON.stringify([x.v, x.t])).length + 3;
+            if (g.length >= 30 || g.length && len + l > 1500) {
+              groups.push(g);
+              g = [];
+              len = 0;
+            }
+            g.push(x);
+            len += l;
+          });
+          if (g.length) groups.push(g);
+          rest = [];
+          gi = 0, batchOk = true;
+          b64ab = function b64ab(b) {
+            var s = atob(b),
+              u = new Uint8Array(s.length);
+            for (var j = 0; j < s.length; j++) u[j] = s.charCodeAt(j);
+            return u.buffer;
+          };
+          one = function one(grp) {
+            return new Promise(function (ok) {
+              return gasJsonp({
+                ttsb: JSON.stringify(grp.map(function (x) {
+                  return [x.v, x.t];
+                }))
+              }, function (d) {
+                return ok(d);
+              });
+            });
+          };
+          worker = /*#__PURE__*/function () {
+            var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+              var _loop2, _ret2;
+              return _regenerator().w(function (_context2) {
+                while (1) switch (_context2.n) {
+                  case 0:
+                    _loop2 = /*#__PURE__*/_regenerator().m(function _loop2() {
+                      var grp, d;
+                      return _regenerator().w(function (_context) {
+                        while (1) switch (_context.n) {
+                          case 0:
+                            grp = groups[gi++];
+                            _context.n = 1;
+                            return one(grp);
+                          case 1:
+                            d = _context.v;
+                            if (d) {
+                              _context.n = 3;
+                              break;
+                            }
+                            _context.n = 2;
+                            return one(grp);
+                          case 2:
+                            d = _context.v;
+                          case 3:
+                            if (!(d && !d.list && !/^(429|5\d\d)|timeout|net/.test(String(d.error || '')))) {
+                              _context.n = 4;
+                              break;
+                            }
+                            batchOk = false;
+                            rest.push.apply(rest, grp);
+                            return _context.a(2, 0);
+                          case 4:
+                            if (!(!d || !d.list)) {
+                              _context.n = 5;
+                              break;
+                            }
+                            rest.push.apply(rest, grp);
+                            return _context.a(2, 1);
+                          case 5:
+                            grp.forEach(function (x, j) {
+                              var e = d.list[j];
+                              if (e && e.a) {
+                                try {
+                                  vpkCachePut(x.t, x.v, b64ab(e.a));
+                                  done++;
+                                  had++;
+                                } catch (er) {
+                                  rest.push(x);
+                                }
+                              } else rest.push(x);
+                            });
+                            show();
+                          case 6:
+                            return _context.a(2);
+                        }
+                      }, _loop2);
+                    });
+                  case 1:
+                    if (!(gi < groups.length && batchOk && my === aiAllGen)) {
+                      _context2.n = 5;
+                      break;
+                    }
+                    return _context2.d(_regeneratorValues(_loop2()), 2);
+                  case 2:
+                    _ret2 = _context2.v;
+                    if (!(_ret2 === 0)) {
+                      _context2.n = 3;
+                      break;
+                    }
+                    return _context2.a(3, 5);
+                  case 3:
+                    if (!(_ret2 === 1)) {
+                      _context2.n = 4;
+                      break;
+                    }
+                    return _context2.a(3, 1);
+                  case 4:
+                    _context2.n = 1;
+                    break;
+                  case 5:
+                    return _context2.a(2);
+                }
+              }, _callee);
+            }));
+            return function worker() {
+              return _ref.apply(this, arguments);
+            };
+          }();
+          _context3.n = 10;
+          return Promise.all([worker(), worker()]);
         case 10:
+          if (!(my !== aiAllGen)) {
+            _context3.n = 11;
+            break;
+          }
+          if (btn.dataset.run === '1') {
+            delete btn.dataset.run;
+          }
+          return _context3.a(2);
+        case 11:
+          if (!batchOk) {
+            groups.slice(gi).forEach(function (grp) {
+              return rest.push.apply(rest, grp);
+            });
+          }
+          _callSpread(todo.splice, todo, [0, todo.length].concat(todo.filter(function (x) {
+            return rest.indexOf(x) >= 0;
+          }))); // 残り（1 個ずつで）
+          i0 = 0;
+          done = 0;
+          got = had;
+          had = 0;
+          batchGot = got;
+          if (todo.length) {
+            _context3.n = 12;
+            break;
+          }
+          delete btn.dataset.run;
+          btn.textContent = '📥 ② AI の声をこの端末に入れる';
+          msg('✅ この端末に入れました（' + got + ' 個）。これからは、すぐに AI の声で読みます。' + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : ''));
+          return _context3.a(2);
+        case 12:
+          if (got) msg('📥 ドライブにあった ' + got + ' 個を入れました。残り ' + todo.length + ' 個は、1 個ずつ作って入れます…' + (batchOk ? '' : '\n（Apps Script を新しい版に貼り替えると、もっと速くなります）'));
+        case 13:
+          i = i0;
+        case 14:
           if (!(i < todo.length && my === aiAllGen)) {
-            _context.n = 23;
+            _context3.n = 27;
             break;
           }
           x = todo[i];
           ok = false, r = null;
           t = 0;
-        case 11:
+        case 15:
           if (!(t < 4 && my === aiAllGen)) {
-            _context.n = 19;
+            _context3.n = 23;
             break;
           }
           if (!t) {
-            _context.n = 13;
+            _context3.n = 17;
             break;
           }
           w = [0, 5, 15, 40][t];
           show('混んでいるか、届きませんでした（' + fail + '）。' + w + ' 秒待って、やり直します…');
-          _context.n = 12;
+          _context3.n = 16;
           return sleep(w * 1000);
-        case 12:
+        case 16:
           if (!(my !== aiAllGen)) {
-            _context.n = 13;
+            _context3.n = 17;
             break;
           }
-          return _context.a(3, 19);
-        case 13:
+          return _context3.a(3, 23);
+        case 17:
           if (!(mode === 'make')) {
-            _context.n = 15;
+            _context3.n = 19;
             break;
           }
-          _context.n = 14;
+          _context3.n = 18;
           return aiPre(x.t, x.v);
-        case 14:
-          r = _context.v;
+        case 18:
+          r = _context3.v;
           ok = r === 'made' || r === 'has';
           if (!ok) fail = r.e;
-          _context.n = 17;
-          break;
-        case 15:
-          _context.n = 16;
-          return vpkGet(x.t, x.v);
-        case 16:
-          r = _context.v;
-          ok = !!(r && r.b);
-          if (!ok) fail = r && r.e || 'error';
-        case 17:
-          if (!(ok || /noazkey|azkey|nokey|APP_TOKEN|Nanami|voice/i.test(fail))) {
-            _context.n = 18;
-            break;
-          }
-          return _context.a(3, 19);
-        case 18:
-          t++;
-          _context.n = 11;
+          _context3.n = 21;
           break;
         case 19:
-          if (!(my !== aiAllGen)) {
-            _context.n = 20;
+          _context3.n = 20;
+          return vpkGet(x.t, x.v);
+        case 20:
+          r = _context3.v;
+          ok = !!(r && r.b);
+          if (!ok) fail = r && r.e || 'error';
+        case 21:
+          if (!(ok || /noazkey|azkey|nokey|APP_TOKEN|Nanami|voice/i.test(fail))) {
+            _context3.n = 22;
             break;
           }
-          return _context.a(3, 23);
-        case 20:
+          return _context3.a(3, 23);
+        case 22:
+          t++;
+          _context3.n = 15;
+          break;
+        case 23:
+          if (!(my !== aiAllGen)) {
+            _context3.n = 24;
+            break;
+          }
+          return _context3.a(3, 27);
+        case 24:
           done++;
           if (ok) {
             run = 0;
@@ -3244,51 +3410,51 @@ function _aiAllRun() {
           }
           show();
           if (!(run >= 3)) {
-            _context.n = 21;
+            _context3.n = 25;
             break;
           }
           aiAllGen++;
-          return _context.a(3, 23);
-        case 21:
+          return _context3.a(3, 27);
+        case 25:
           if (!(ok && (r === 'made' || mode === 'get' && !r.local))) {
-            _context.n = 22;
+            _context3.n = 26;
             break;
           }
-          _context.n = 22;
+          _context3.n = 26;
           return sleep(mode === 'make' ? 3100 : 300);
-        case 22:
+        case 26:
           i++;
-          _context.n = 10;
+          _context3.n = 14;
           break;
-        case 23:
+        case 27:
           if (!(btn.dataset.run !== '1')) {
-            _context.n = 24;
+            _context3.n = 28;
             break;
           }
-          return _context.a(2);
-        case 24:
+          return _context3.a(2);
+        case 28:
           // 途中でやめた
           delete btn.dataset.run;
           btn.textContent = mode === 'make' ? '☁ ① 全部の単語の AI の声をドライブに作る' : '📥 ② AI の声をこの端末に入れる';
           if (!(run >= 3 && done > nf)) {
-            _context.n = 25;
+            _context3.n = 29;
             break;
           }
           msg('⏸ 途中で止まりました（' + done + ' / ' + todo.length + '、' + fail + '）。できた分は保存してあります。\n少し時間をおいて、もう一度押すと続きから進みます。' + (/^(net|timeout)$/.test(fail) ? '\n何度も止まるときは、会社のネットワークなどで Apps Script への接続が止められているかもしれません。家のネットワークで試してみてください。' : ''));
-          return _context.a(2);
-        case 25:
+          return _context3.a(2);
+        case 29:
           if (!(nf && nf === done)) {
-            _context.n = 26;
+            _context3.n = 30;
             break;
           }
           msg('声を用意できませんでした（' + fail + '）。' + (/noazkey|azkey/.test(fail) ? 'Apps Script に Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。' : /^(net|timeout)$/.test(fail) ? '\nApps Script に届きませんでした。英文リーダーの「⚙ 翻訳の設定」の「テストして保存」が成功するか確かめてください。成功するのにここだけ失敗するときは、ブラウザの「追跡防止」が「厳重」になっていないか（Edge の設定 →「プライバシー、検索、サービス」）、会社のネットワークで止められていないかを確かめてください。' : /APP_TOKEN/.test(fail) ? 'Apps Script の合言葉が合いません。英文リーダーの「⚙ 翻訳の設定」で「テストして保存」をもう一度押してください。' : ''));
-          return _context.a(2);
-        case 26:
-          msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個は、もう一度押すと続きを試します（' + fail + '）。' : ''));
-        case 27:
-          return _context.a(2);
+          return _context3.a(2);
+        case 30:
+          msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf + batchGot) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個は、もう一度押すと続きを試します（' + fail + '）。' : ''));
+        case 31:
+          return _context3.a(2);
       }
-    }, _callee);
+    }, _callee2);
   }));
   return _aiAllRun.apply(this, arguments);
 }
@@ -3513,35 +3679,35 @@ function vpkStart() {
   return _vpkStart.apply(this, arguments);
 }
 function _vpkStart() {
-  _vpkStart = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+  _vpkStart = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
     var _pr, loopOn, qn, list, my, startIdx, silence, parts, times, T, fail, done, local, got, next, worker, gp, i, en, ja, a1, a2, pcm, pcm2, url, au, jump, pr, b, _t;
-    return _regenerator().w(function (_context3) {
-      while (1) switch (_context3.n) {
+    return _regenerator().w(function (_context5) {
+      while (1) switch (_context5.n) {
         case 0:
           if (!(!window.caches || !(window.AudioContext || window.webkitAudioContext))) {
-            _context3.n = 1;
+            _context5.n = 1;
             break;
           }
           alert('この端末（古い iPad）では「ポケットで聞く」は使えません。ふつうの聞き流しモードを使ってください。');
-          return _context3.a(2);
+          return _context5.a(2);
         case 1:
           if (!vpk) {
-            _context3.n = 2;
+            _context5.n = 2;
             break;
           }
           vpkStop();
           vpkMsg('ポケットで聞くのをやめました。');
-          return _context3.a(2);
+          return _context5.a(2);
         case 2:
-          _context3.n = 3;
+          _context5.n = 3;
           return gasEnsure();
         case 3:
           if (gasUrlK()) {
-            _context3.n = 4;
+            _context5.n = 4;
             break;
           }
           vpkMsg('AI の声を作るには、英文リーダーの「⚙ 翻訳の設定」で Apps Script を設定してください（Azure の声を使います）。');
-          return _context3.a(2);
+          return _context5.a(2);
         case 4:
           // タップした瞬間に音を出せるようにしておく（あとで再生できるように）
           if (!vpkAudio) {
@@ -3568,24 +3734,24 @@ function _vpkStart() {
           got = new Array(list.length);
           next = 0;
           worker = /*#__PURE__*/function () {
-            var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+            var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
               var i, en, ja;
-              return _regenerator().w(function (_context2) {
-                while (1) switch (_context2.n) {
+              return _regenerator().w(function (_context4) {
+                while (1) switch (_context4.n) {
                   case 0:
                     if (!(next < list.length && my === vpkGen)) {
-                      _context2.n = 3;
+                      _context4.n = 3;
                       break;
                     }
                     i = next++;
-                    _context2.n = 1;
+                    _context4.n = 1;
                     return vpkGet(list[i].w, VPK_EN);
                   case 1:
-                    en = _context2.v;
-                    _context2.n = 2;
+                    en = _context4.v;
+                    _context4.n = 2;
                     return vpkGet(shortMean(list[i].m) || '…', VPK_JA);
                   case 2:
-                    ja = _context2.v;
+                    ja = _context4.v;
                     if (en.e) fail = en.e;
                     if (ja.e) fail = fail || ja.e;
                     if (en.local && ja.local) local++;
@@ -3595,55 +3761,55 @@ function _vpkStart() {
                     };
                     done++;
                     vpkMsg(local === done ? '🎧 この端末にある声をつないでいます… ' + done + ' / ' + list.length + '（画面を消しても流れるよう、1 本の音にまとめます）' : '🎧 声を用意しています… ' + done + ' / ' + list.length + '（この端末にあった声 ' + local + ' 語。ない声は AI が作ります）');
-                    _context2.n = 0;
+                    _context4.n = 0;
                     break;
                   case 3:
-                    return _context2.a(2);
+                    return _context4.a(2);
                 }
-              }, _callee2);
+              }, _callee3);
             }));
             return function worker() {
-              return _ref.apply(this, arguments);
+              return _ref2.apply(this, arguments);
             };
           }();
           vpkMsg('🎧 声をつないでいます…');
           gp = vpkGaps();
-          _context3.n = 5;
+          _context5.n = 5;
           return Promise.all([worker(), worker(), worker(), worker()]);
         case 5:
           i = 0;
         case 6:
           if (!(i < list.length)) {
-            _context3.n = 14;
+            _context5.n = 14;
             break;
           }
           if (!(my !== vpkGen)) {
-            _context3.n = 7;
+            _context5.n = 7;
             break;
           }
-          return _context3.a(2);
+          return _context5.a(2);
         case 7:
           en = got[i] && got[i].en, ja = got[i] && got[i].ja;
           if (en) {
-            _context3.n = 8;
+            _context5.n = 8;
             break;
           }
           vpkMsg('🎧 声を作れませんでした（' + fail + '）。' + (/noazkey|azkey/.test(fail) ? 'Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。' : ''));
-          return _context3.a(2);
+          return _context5.a(2);
         case 8:
-          _context3.n = 9;
+          _context5.n = 9;
           return vpkDecode(en);
         case 9:
-          a1 = _context3.v;
+          a1 = _context5.v;
           if (!ja) {
-            _context3.n = 11;
+            _context5.n = 11;
             break;
           }
-          _context3.n = 10;
+          _context5.n = 10;
           return vpkDecode(ja);
         case 10:
-          _t = _context3.v;
-          _context3.n = 12;
+          _t = _context5.v;
+          _context5.n = 12;
           break;
         case 11:
           _t = null;
@@ -3666,14 +3832,14 @@ function _vpkStart() {
           T += gp[1];
         case 13:
           i++;
-          _context3.n = 6;
+          _context5.n = 6;
           break;
         case 14:
           if (!(my !== vpkGen)) {
-            _context3.n = 15;
+            _context5.n = 15;
             break;
           }
-          return _context3.a(2);
+          return _context5.a(2);
         case 15:
           url = URL.createObjectURL(vpkWav(parts));
           vpk = {
@@ -3738,9 +3904,9 @@ function _vpkStart() {
           if (b) b.textContent = '■ ポケット停止';
           vpkMsg('🎧 ' + list.length + ' 語を流しています' + (loopOn ? '（🔁 くり返し）' : '') + '。画面を消して、ポケットに入れても大丈夫です。');
         case 16:
-          return _context3.a(2);
+          return _context5.a(2);
       }
-    }, _callee3);
+    }, _callee4);
   }));
   return _vpkStart.apply(this, arguments);
 }
