@@ -3419,10 +3419,10 @@ function vpkWav(parts) {
 }
 // ポケットで聞く：英語→訳、訳→次の単語 のあいだ（秒）。テンポは選べる（この端末に覚える）
 var VPK_TEMPO = {
-  slow: [0.6, 1.2],
-  normal: [0.25, 0.6],
-  fast: [0.1, 0.35]
-};
+  slow: [0.9, 1.6],
+  normal: [0.3, 0.6],
+  fast: [0.05, 0.15]
+}; // 英語→訳、訳→次の単語 の間（秒）。聞き流しとポケットの両方
 function vpkTempo() {
   var t = lsGet('vpk_tempo');
   return VPK_TEMPO[t] ? t : 'normal';
@@ -3841,7 +3841,10 @@ function aiTrim(ab) {
     b = Math.min(d.length, b + pad * 4);
     if (b - a < 100 || a === 0 && b >= d.length) return ab;
     var out = aiCtx().createBuffer(ab.numberOfChannels, b - a, ab.sampleRate);
-    for (var c = 0; c < ab.numberOfChannels; c++) out.copyToChannel(ab.getChannelData(c).subarray(a, b), c);
+    for (var c = 0; c < ab.numberOfChannels; c++) {
+      var part = ab.getChannelData(c).subarray(a, b);
+      if (out.copyToChannel) out.copyToChannel(part, c);else out.getChannelData(c).set(part);
+    } // 古い iPad には copyToChannel が無い
     out._off = a / ab.sampleRate; // 頭の無音の長さ（予備の鳴らし方で、そこから鳴らすため）
     return out;
   } catch (e) {
@@ -3868,7 +3871,7 @@ function aiGain(ab) {
 }
 // AI の声をネットから取れるか（Apps Script の URL があって、ネットにつながっている。古い iPad は除く）
 function aiCloudOk() {
-  return !!(window.caches && (window.AudioContext || window.webkitAudioContext)) && navigator.onLine !== false && !!(gasUrlK() || cloudKey());
+  return !!(window.AudioContext || window.webkitAudioContext) && navigator.onLine !== false && !!(gasUrlK() || cloudKey());
 }
 function aiPrep(text, voice) {
   var key = voice + '|' + text;
@@ -4255,6 +4258,7 @@ function renderCard() {
   loadNotesFor(item.n);
   aiPrefetch();
   if (!isPaused) {
+    var gp = vpkGaps(); // テンポ（ゆっくり・ふつう・はやい）：英語→訳、訳→次の単語 の間（秒）
     sayAI(item.w, 'en', function () {
       if (isListeningMode && !isPaused) {
         listenTimer = setTimeout(function () {
@@ -4266,10 +4270,10 @@ function renderCard() {
                   currentIndex++;
                   renderCard();
                 }
-              }, 400);
+              }, Math.round(gp[1] * 1000));
             }
           });
-        }, 800);
+        }, Math.round(gp[0] * 1000));
       }
     });
   }

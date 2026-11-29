@@ -1468,7 +1468,7 @@ function vbkRestoreUi() {
     });
 }
 // クラウドの単語データを読む。クラウドが空で、端末に単語があれば自動で保存する
-const APP_BUILD = '11-29k';   // 画面に出す版（どの版が動いているか確かめるため）
+const APP_BUILD = '11-29m';   // 画面に出す版（どの版が動いているか確かめるため）
 let cloudPullSeq = 0;
 function cloudPull(manual) {
     const key = cloudKey();
@@ -2117,7 +2117,7 @@ function vpkWav(parts) {
     return new Blob([buf], { type: 'audio/wav' });
 }
 // ポケットで聞く：英語→訳、訳→次の単語 のあいだ（秒）。テンポは選べる（この端末に覚える）
-const VPK_TEMPO = { slow: [0.6, 1.2], normal: [0.25, 0.6], fast: [0.1, 0.35] };
+const VPK_TEMPO = { slow: [0.9, 1.6], normal: [0.3, 0.6], fast: [0.05, 0.15] };   // 英語→訳、訳→次の単語 の間（秒）。聞き流しとポケットの両方
 function vpkTempo() { const t = lsGet('vpk_tempo'); return VPK_TEMPO[t] ? t : 'normal'; }
 function vpkGaps() { return VPK_TEMPO[vpkTempo()]; }
 function vpkTempoSet(t) {
@@ -2267,7 +2267,7 @@ function aiTrim(ab) {
         a = Math.max(0, a - pad); b = Math.min(d.length, b + pad * 4);
         if (b - a < 100 || (a === 0 && b >= d.length)) return ab;
         const out = aiCtx().createBuffer(ab.numberOfChannels, b - a, ab.sampleRate);
-        for (let c = 0; c < ab.numberOfChannels; c++) out.copyToChannel(ab.getChannelData(c).subarray(a, b), c);
+        for (let c = 0; c < ab.numberOfChannels; c++) { const part = ab.getChannelData(c).subarray(a, b); if (out.copyToChannel) out.copyToChannel(part, c); else out.getChannelData(c).set(part); }   // 古い iPad には copyToChannel が無い
         out._off = a / ab.sampleRate;   // 頭の無音の長さ（予備の鳴らし方で、そこから鳴らすため）
         return out;
     } catch (e) { return ab; }
@@ -2278,7 +2278,7 @@ function aiGain(ab) {
         const rms = Math.sqrt(sq / d.length); if (!rms || !pk) return 1; return Math.max(0.5, Math.min(3, 0.12 / rms, 0.98 / pk)); } catch (e) { return 1; }
 }
 // AI の声をネットから取れるか（Apps Script の URL があって、ネットにつながっている。古い iPad は除く）
-function aiCloudOk() { return !!(window.caches && (window.AudioContext || window.webkitAudioContext)) && navigator.onLine !== false && !!(gasUrlK() || cloudKey()); }
+function aiCloudOk() { return !!(window.AudioContext || window.webkitAudioContext) && navigator.onLine !== false && !!(gasUrlK() || cloudKey()); }
 function aiPrep(text, voice) {
     const key = voice + '|' + text;
     if (aiBufs.has(key)) { const v = aiBufs.get(key); return v && v.then ? v : Promise.resolve(v); }
@@ -2492,6 +2492,7 @@ function renderCard() {
     aiPrefetch();
 
     if (!isPaused) {
+        const gp = vpkGaps();   // テンポ（ゆっくり・ふつう・はやい）：英語→訳、訳→次の単語 の間（秒）
         sayAI(item.w, 'en', () => {
             if (isListeningMode && !isPaused) {
                 listenTimer = setTimeout(() => {
@@ -2503,10 +2504,10 @@ function renderCard() {
                                     currentIndex++;
                                     renderCard();
                                 }
-                            }, 400); 
+                            }, Math.round(gp[1] * 1000));
                         }
                     });
-                }, 800);
+                }, Math.round(gp[0] * 1000));
             }
         });
     }
