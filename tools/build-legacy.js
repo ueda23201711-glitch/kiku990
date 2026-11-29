@@ -57,6 +57,9 @@ html = html.replace(/\[\.\.\.(\w+)\.options\]/g, 'Array.prototype.slice.call($1.
 // 「ポケットで聞く」は iOS 9 に無い仕組み（Cache Storage など）を使うので、使えないことを伝える
 html = html.replace('async function vpkStart() {', "async function vpkStart() {\n    if (!window.caches || !(window.AudioContext || window.webkitAudioContext)) { alert('この端末（古い iPad）では「ポケットで聞く」は使えません。ふつうの聞き流しモードを使ってください。'); return; }");
 
+// 「② AI の声をこの端末に入れる」も Cache Storage を使うので、古い iPad では使えないことを伝える（① ドライブに作る は使える）
+html = html.replace('async function aiAllRun(mode) {', "async function aiAllRun(mode) {\n    if (mode === 'get' && !window.caches) { const el = document.getElementById('aiall-msg'); if (el) el.textContent = 'この端末（古い iPad）には声を入れておけません。電波のあるところで使うと、AI の声をその都度ドライブから取ってきて読みます（間に合わないときは端末の声）。'; return; }");
+
 // iOS 9 の Safari はファイルの保存（download）ができないので、CSV は文字で表示してコピーしてもらう
 html = mustReplace(html,
     "const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;",
