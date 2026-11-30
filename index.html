@@ -1468,7 +1468,7 @@ function vbkRestoreUi() {
     });
 }
 // クラウドの単語データを読む。クラウドが空で、端末に単語があれば自動で保存する
-const APP_BUILD = '11-29n';   // 画面に出す版（どの版が動いているか確かめるため）
+const APP_BUILD = '11-30a';   // 画面に出す版（どの版が動いているか確かめるため）
 let cloudPullSeq = 0;
 function cloudPull(manual) {
     const key = cloudKey();
@@ -1751,20 +1751,20 @@ function syncMerge(srv) {
     const cur = syncCurrentN();
     let changed = false;
     syncEach(srv.st, (n, v) => {
-        if (syncDirty['st/' + n] || (v.t || 0) <= (syncMeta.st[n] || 0)) return;
+        if (syncDirty['st/' + n] || (v.t || 0) === (syncMeta.st[n] || 0)) return;   // 前に合わせたときと「違えば」取り込む（端末の時計がずれていても取りこぼさない）
         const o = { level: Number(v.level) || 0, result: v.result || 'new' }; if (v.due) { o.due = v.due; o.iv = v.iv || 0; }
         localStorage.setItem(k('stat_' + n), JSON.stringify(o));
         syncMeta.st[n] = v.t; changed = true;
     });
     syncEach(srv.tx, (n, v) => {
-        if (syncDirty['tx/' + n] || (v.t || 0) <= (syncMeta.tx[n] || 0)) return;
+        if (syncDirty['tx/' + n] || (v.t || 0) === (syncMeta.tx[n] || 0)) return;
         if (v.v) localStorage.setItem(memoTextKey(n), v.v); else localStorage.removeItem(memoTextKey(n));
         syncMeta.tx[n] = v.t;
         const ta = document.getElementById('note-text');
         if (n === cur && document.activeElement !== ta) ta.value = v.v || '';
     });
     syncEach(srv.inkT, (n, t) => {
-        if (syncDirty['ink/' + n] || (t || 0) <= (syncMeta.ink[n] || 0)) return;
+        if (syncDirty['ink/' + n] || (t || 0) === (syncMeta.ink[n] || 0)) return;
         inkStale[n] = t;
         if (n === cur) syncFetchInk(n);
     });
