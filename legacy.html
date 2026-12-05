@@ -2005,7 +2005,7 @@ function vbkRestoreUi() {
   });
 }
 // クラウドの単語データを読む。クラウドが空で、端末に単語があれば自動で保存する
-var APP_BUILD = '11-29n'; // 画面に出す版（どの版が動いているか確かめるため）
+var APP_BUILD = '11-30a'; // 画面に出す版（どの版が動いているか確かめるため）
 var cloudPullSeq = 0;
 function cloudPull(manual) {
   var key = cloudKey();
@@ -3035,7 +3035,7 @@ function aiAllItems() {
   words.forEach(function (it) {
     var add = function add(t, v) {
       t = String(t || '').trim();
-      if (!t || t === '…') return;
+      if (!t || t === '…' || !/[A-Za-z0-9\u3040-\u30ff\u3400-\u9fff\uff10-\uff5a]/.test(t)) return; /* 記号だけ（読む文字がない）は声にならないので飛ばす */
       var k = v + '|' + t;
       if (seen[k]) return;
       seen[k] = 1;
@@ -3068,7 +3068,7 @@ function aiAllRun(_x) {
 }
 function _aiAllRun() {
   _aiAllRun = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(mode) {
-    var el, bm, bg, msg, items, have, todo, skip, ch, my, btn, done, made, had, fail, nf, run, sleep, show, i0, batchGot, groups, g, len, rest, gi, batchOk, b64ab, one, worker, got, i, x, ok, r, t, w;
+    var el, bm, bg, msg, items, have, todo, skip, ch, my, btn, done, made, had, fail, nf, run, failWords, sleep, show, i0, batchGot, groups, g, len, rest, gi, batchOk, b64ab, one, worker, got, i, x, ok, r, t, w;
     return _regenerator().w(function (_context3) {
       while (1) switch (_context3.n) {
         case 0:
@@ -3162,13 +3162,16 @@ function _aiAllRun() {
           // 1 個ずつ順番に。Azure の無料枠（F0）は 1 分に 20 回までなので、新しく作ったら 3 秒あける。
           // 届かない・混んでいるときは、少し待って 3 回までやり直す。3 個続けてだめなら、いったん止める（できた分は保存済み）
           done = 0, made = 0, had = 0, fail = '', nf = 0, run = 0;
+          failWords = [];
           sleep = function sleep(ms) {
             return new Promise(function (r) {
               return setTimeout(r, ms);
             });
           };
           show = function show(w) {
-            return msg((mode === 'make' ? '☁ ドライブに用意しています… ' : '📥 この端末に入れています… ') + done + ' / ' + todo.length + (mode === 'make' ? '（新しく作った ' + made + '・もうあった ' + had + '）' : '') + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '') + (nf ? '\nできなかった ' + nf + ' 個（' + fail + '）' : '') + (w ? '\n' + w : '') + '\n画面を開いたままにしてください。');
+            return msg((mode === 'make' ? '☁ ドライブに用意しています… ' : '📥 この端末に入れています… ') + done + ' / ' + todo.length + (mode === 'make' ? '（新しく作った ' + made + '・もうあった ' + had + '）' : '') + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '') + (nf ? '\nできなかった ' + nf + ' 個（' + fail + '）：' + failWords.map(function (t) {
+              return '「' + t.slice(0, 20) + '」';
+            }).join('') : '') + (w ? '\n' + w : '') + '\n画面を開いたままにしてください。');
           };
           show();
           // ② この端末に入れる：ドライブにある声は、まとめて（30 個ずつ・2 本同時に）取ってくる（1 個ずつより何倍も速い）。
@@ -3384,7 +3387,7 @@ function _aiAllRun() {
           ok = !!(r && r.b);
           if (!ok) fail = r && r.e || 'error';
         case 21:
-          if (!(ok || /noazkey|azkey|nokey|APP_TOKEN|Nanami|voice/i.test(fail))) {
+          if (!(ok || /noazkey|azkey|nokey|APP_TOKEN|Nanami|voice|empty/i.test(fail))) {
             _context3.n = 22;
             break;
           }
@@ -3406,7 +3409,8 @@ function _aiAllRun() {
             if (r === 'made') made++;else if (r === 'has') had++;
           } else {
             nf++;
-            run++;
+            if (fail !== 'empty') run++;
+            if (failWords.length < 5) failWords.push(x.t);
           }
           show();
           if (!(run >= 3)) {
@@ -3447,10 +3451,14 @@ function _aiAllRun() {
             _context3.n = 30;
             break;
           }
-          msg('声を用意できませんでした（' + fail + '）。' + (/noazkey|azkey/.test(fail) ? 'Apps Script に Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。' : /^(net|timeout)$/.test(fail) ? '\nApps Script に届きませんでした。英文リーダーの「⚙ 翻訳の設定」の「テストして保存」が成功するか確かめてください。成功するのにここだけ失敗するときは、ブラウザの「追跡防止」が「厳重」になっていないか（Edge の設定 →「プライバシー、検索、サービス」）、会社のネットワークで止められていないかを確かめてください。' : /APP_TOKEN/.test(fail) ? 'Apps Script の合言葉が合いません。英文リーダーの「⚙ 翻訳の設定」で「テストして保存」をもう一度押してください。' : ''));
+          msg('声を用意できませんでした（' + fail + '）：' + failWords.map(function (t) {
+            return '「' + t.slice(0, 20) + '」';
+          }).join('') + (fail === 'empty' ? '\n読める文字がない訳や単語なので、声にできません。「✎ 訳を直す」「✎ 単語を直す」で直してください（ほかの声はもう入っています）。' : '') + (/noazkey|azkey/.test(fail) ? 'Apps Script に Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。' : /^(net|timeout)$/.test(fail) ? '\nApps Script に届きませんでした。英文リーダーの「⚙ 翻訳の設定」の「テストして保存」が成功するか確かめてください。成功するのにここだけ失敗するときは、ブラウザの「追跡防止」が「厳重」になっていないか（Edge の設定 →「プライバシー、検索、サービス」）、会社のネットワークで止められていないかを確かめてください。' : /APP_TOKEN/.test(fail) ? 'Apps Script の合言葉が合いません。英文リーダーの「⚙ 翻訳の設定」で「テストして保存」をもう一度押してください。' : ''));
           return _context3.a(2);
         case 30:
-          msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf + batchGot) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個は、もう一度押すと続きを試します（' + fail + '）。' : ''));
+          msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf + batchGot) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個：' + failWords.map(function (t) {
+            return '「' + t.slice(0, 20) + '」';
+          }).join('') + '（' + fail + '）。' + (fail === 'empty' ? '読める文字がない訳や単語です。「✎ 訳を直す」で直すと声にできます。' : 'もう一度押すと続きを試します。') : ''));
         case 31:
           return _context3.a(2);
       }
@@ -3485,6 +3493,10 @@ function vpkTts(text, voice, cb, tries) {
       }, 3000);
       return;
     }
+    if (d && d.ok && !d.a) {
+      cb(null, 'empty');
+      return;
+    } // 読める文字がなく、声が空だった
     if (!d || !d.ok || !d.a) {
       cb(null, d && d.error || e || 'error');
       return;

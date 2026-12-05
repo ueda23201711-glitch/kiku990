@@ -1468,7 +1468,7 @@ function vbkRestoreUi() {
     });
 }
 // クラウドの単語データを読む。クラウドが空で、端末に単語があれば自動で保存する
-const APP_BUILD = '11-30a';   // 画面に出す版（どの版が動いているか確かめるため）
+const APP_BUILD = '12-05a';   // 画面に出す版（どの版が動いているか確かめるため）
 let cloudPullSeq = 0;
 function cloudPull(manual) {
     const key = cloudKey();
@@ -2028,7 +2028,7 @@ let aiAllGen = 0;
 function aiAllItems() {
     const out = [], seen = {};
     words.forEach(it => {
-        const add = (t, v) => { t = String(t || '').trim(); if (!t || t === '…') return; const k = v + '|' + t; if (seen[k]) return; seen[k] = 1; out.push({ t: t, v: v }); };
+        const add = (t, v) => { t = String(t || '').trim(); if (!t || t === '…' || !/[A-Za-z0-9\u3040-\u30ff\u3400-\u9fff\uff10-\uff5a]/.test(t)) return; /* 記号だけ（読む文字がない）は声にならないので飛ばす */ const k = v + '|' + t; if (seen[k]) return; seen[k] = 1; out.push({ t: t, v: v }); };
         add(it.w, VPK_EN); add(shortMean(it.m), VPK_JA);
     });
     return out;
@@ -2060,10 +2060,10 @@ async function aiAllRun(mode) {
     btn.dataset.run = '1'; btn.textContent = '■ やめる';
     // 1 個ずつ順番に。Azure の無料枠（F0）は 1 分に 20 回までなので、新しく作ったら 3 秒あける。
     // 届かない・混んでいるときは、少し待って 3 回までやり直す。3 個続けてだめなら、いったん止める（できた分は保存済み）
-    let done = 0, made = 0, had = 0, fail = '', nf = 0, run = 0;
+    let done = 0, made = 0, had = 0, fail = '', nf = 0, run = 0; const failWords = [];
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const show = (w) => msg((mode === 'make' ? '☁ ドライブに用意しています… ' : '📥 この端末に入れています… ') + done + ' / ' + todo.length
-        + (mode === 'make' ? '（新しく作った ' + made + '・もうあった ' + had + '）' : '') + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '') + (nf ? '\nできなかった ' + nf + ' 個（' + fail + '）' : '')
+        + (mode === 'make' ? '（新しく作った ' + made + '・もうあった ' + had + '）' : '') + (skip ? '\nこの端末にあった ' + skip + ' 個は飛ばしました。' : '') + (nf ? '\nできなかった ' + nf + ' 個（' + fail + '）：' + failWords.map(t => '「' + t.slice(0, 20) + '」').join('') : '')
         + (w ? '\n' + w : '') + '\n画面を開いたままにしてください。');
     show();
     // ② この端末に入れる：ドライブにある声は、まとめて（30 個ずつ・2 本同時に）取ってくる（1 個ずつより何倍も速い）。
@@ -2101,12 +2101,12 @@ async function aiAllRun(mode) {
             if (t) { const w = [0, 5, 15, 40][t]; show('混んでいるか、届きませんでした（' + fail + '）。' + w + ' 秒待って、やり直します…'); await sleep(w * 1000); if (my !== aiAllGen) break; }
             if (mode === 'make') { r = await aiPre(x.t, x.v); ok = r === 'made' || r === 'has'; if (!ok) fail = r.e; }
             else { r = await vpkGet(x.t, x.v); ok = !!(r && r.b); if (!ok) fail = (r && r.e) || 'error'; }
-            if (ok || /noazkey|azkey|nokey|APP_TOKEN|Nanami|voice/i.test(fail)) break;   // 設定のまちがいは、やり直しても同じ
+            if (ok || /noazkey|azkey|nokey|APP_TOKEN|Nanami|voice|empty/i.test(fail)) break;   // 設定のまちがいや、声にならない文字は、やり直しても同じ
         }
         if (my !== aiAllGen) break;
         done++;
         if (ok) { run = 0; if (r === 'made') made++; else if (r === 'has') had++; }
-        else { nf++; run++; }
+        else { nf++; if (fail !== 'empty') run++; if (failWords.length < 5) failWords.push(x.t); }
         show();
         if (run >= 3) { aiAllGen++; break; }
         if (ok && (r === 'made' || (mode === 'get' && !r.local))) await sleep(mode === 'make' ? 3100 : 300);
@@ -2114,10 +2114,10 @@ async function aiAllRun(mode) {
     if (btn.dataset.run !== '1') return;   // 途中でやめた
     delete btn.dataset.run; btn.textContent = mode === 'make' ? '☁ ① 全部の単語の AI の声をドライブに作る' : '📥 ② AI の声をこの端末に入れる';
     if (run >= 3 && done > nf) { msg('⏸ 途中で止まりました（' + done + ' / ' + todo.length + '、' + fail + '）。できた分は保存してあります。\n少し時間をおいて、もう一度押すと続きから進みます。' + (/^(net|timeout)$/.test(fail) ? '\n何度も止まるときは、会社のネットワークなどで Apps Script への接続が止められているかもしれません。家のネットワークで試してみてください。' : '')); return; }
-    if (nf && nf === done) { msg('声を用意できませんでした（' + fail + '）。' + (/noazkey|azkey/.test(fail) ? 'Apps Script に Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。'
+    if (nf && nf === done) { msg('声を用意できませんでした（' + fail + '）：' + failWords.map(t => '「' + t.slice(0, 20) + '」').join('') + (fail === 'empty' ? '\n読める文字がない訳や単語なので、声にできません。「✎ 訳を直す」「✎ 単語を直す」で直してください（ほかの声はもう入っています）。' : '') + (/noazkey|azkey/.test(fail) ? 'Apps Script に Azure の声の設定（AZURE_KEY）が必要です。' : /Nanami|voice/i.test(fail) ? 'Apps Script のコードを新しいものに貼り替えてください。'
         : /^(net|timeout)$/.test(fail) ? '\nApps Script に届きませんでした。英文リーダーの「⚙ 翻訳の設定」の「テストして保存」が成功するか確かめてください。成功するのにここだけ失敗するときは、ブラウザの「追跡防止」が「厳重」になっていないか（Edge の設定 →「プライバシー、検索、サービス」）、会社のネットワークで止められていないかを確かめてください。'
         : /APP_TOKEN/.test(fail) ? 'Apps Script の合言葉が合いません。英文リーダーの「⚙ 翻訳の設定」で「テストして保存」をもう一度押してください。' : '')); return; }
-    msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf + batchGot) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個は、もう一度押すと続きを試します（' + fail + '）。' : ''));
+    msg('✅ ' + (mode === 'make' ? 'ドライブに用意しました（新しく作った ' + made + '・もうあった ' + had + '）。スマホでは「📥 ② AI の声をこの端末に入れる」を押してください。' : 'この端末に入れました（' + (done - nf + batchGot) + ' 個）。これからは、すぐに AI の声で読みます。') + (nf ? '\nできなかった ' + nf + ' 個：' + failWords.map(t => '「' + t.slice(0, 20) + '」').join('') + '（' + fail + '）。' + (fail === 'empty' ? '読める文字がない訳や単語です。「✎ 訳を直す」で直すと声にできます。' : 'もう一度押すと続きを試します。') : ''));
 }
 function vpkGet(text, voice) {
     return vpkCacheGet(text, voice).then(b => b ? { b: b, local: 1 } : new Promise(ok => vpkTts(text, voice, (buf, e) => { if (buf) vpkCachePut(text, voice, buf); ok({ b: buf, e: e }); })));
@@ -2125,6 +2125,7 @@ function vpkGet(text, voice) {
 function vpkTts(text, voice, cb, tries) {
     gasJsonp({ tts: text, v: voice }, (d, e) => {
         if ((!d || (!d.ok && /^(429|5\d\d)/.test(String(d.error || '')))) && (tries || 0) < 2) { setTimeout(() => vpkTts(text, voice, cb, (tries || 0) + 1), 3000); return; }
+        if (d && d.ok && !d.a) { cb(null, 'empty'); return; }   // 読める文字がなく、声が空だった
         if (!d || !d.ok || !d.a) { cb(null, (d && d.error) || e || 'error'); return; }
         try { const bin = atob(d.a), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); cb(u.buffer, null); } catch (x) { cb(null, 'decode'); }
     });
